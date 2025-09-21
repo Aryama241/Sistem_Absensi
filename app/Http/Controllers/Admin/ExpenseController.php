@@ -7,6 +7,7 @@ use App\Employee;
 use App\Expense;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ExpenseController extends Controller
 {
@@ -24,10 +25,13 @@ class ExpenseController extends Controller
     public function setting_index() {
         $departments = Department::all();
         $departments =$departments->map(function($department, $key) {
-            $employee = Employee::find($department->id);
-            $employee->department = Department::find($employee->department_id)->name;
-            $employee->overtime_cost = Department::find($employee->department_id)->overtime_cost;
-            $department->employee = $employee;
+            // Find employees that belong to this department
+            $employees = Employee::where('department_id', $department->id)->get();
+            if ($employees->count() > 0) {
+                $department->employees = $employees;
+            } else {
+                $department->employees = null;
+            }
             return $department;
         });
         return view('admin.expenses.setting_index')->with('departments', $departments);
@@ -38,13 +42,20 @@ class ExpenseController extends Controller
         $department = Department::findOrFail($department_id);
         $this->validate($request, [
             'name' => 'required',
+            'overtime_start' => 'required',
+            'overtime_end' => 'required',
+            'overtime_cost' => 'required|numeric'
         ]);
         $department->name = $request->name;
         $department->overtime_start = $request->overtime_start;
         $department->overtime_end = $request->overtime_end;
         $department->overtime_cost = $request->overtime_cost;
-        $department->save();
-        $request->session()->flash('success', 'Update Setting Lembur berhasil');
+        Log::info('Data yang diterima:', $request->all());
+        if ($department->save()) {
+            $request->session()->flash('success', 'Update Setting Lembur berhasil');
+        } else {
+            $request->session()->flash('error', 'Gagal menyimpan data lembur');
+        }
         return redirect()->route('admin.expenses.setting_index');
     }
 
@@ -63,7 +74,7 @@ class ExpenseController extends Controller
         $expense->status = $request->status;
         $expense->save();
         $request->session()->flash('success', 'Status Lembur Berhasil Di Update');
-        
+
         return back();
     }
 }

@@ -8,13 +8,14 @@
         </p>
     </a>
     <ul class="nav nav-treeview">
+
         <li class="nav-item">
             <a
-                href="{{ route('admin.employees.create') }}"
+                href="{{ route('admin.employees.register') }}"
                 class="nav-link"
             >
                 <i class="far fa-circle nav-icon"></i>
-                <p>Tambah Karyawan</p>
+                <p>Register User/Karyawan</p>
             </a>
         </li>
         <li class="nav-item">
@@ -26,6 +27,7 @@
                 <p>Daftar Karyawan</p>
             </a>
         </li>
+
         <li class="nav-item">
             <a
                 href="{{ route('admin.employees.attendance') }}"

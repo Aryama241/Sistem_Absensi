@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
     <!-- Content Header (Page header) -->
@@ -35,7 +35,8 @@
                     <!-- general form elements -->
                     <div class="card card-primary">
                         <div class="card-header">
-                            <h3 class="card-title">Absensi Hari ini <?php $time=date("H:i:s"); $dt=date("d-M-Y"); echo $dt." ".$time;?>                
+                            <h3 class="card-title">
+                                <i class="fas fa-calendar-check"></i> Absensi Hari ini <?php $time=date("H:i:s"); $dt=date("d-M-Y"); echo $dt." ".$time;?>
                             </h3>
                         </div>
                         <!-- /.card-header -->
@@ -54,7 +55,9 @@
                                 <div class="row text-center">
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label for="entry_time">Waktu Absensi</label>
+                                            <label for="entry_time">
+                                                <i class="fas fa-clock"></i> Waktu Absensi
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -67,7 +70,9 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="entry_location">Lokasi Absensi</label>
+                                            <label for="entry_location">
+                                                <i class="fas fa-map-marker-alt"></i> Lokasi Absensi
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -77,11 +82,15 @@
                                             />
                                             <input type="text" name="entry_location" name="entry_location"
                                             id="entry_location" hidden>
+                                            <input type="text" name="entry_latitude" id="entry_latitude" hidden>
+                                            <input type="text" name="entry_longitude" id="entry_longitude" hidden>
                                         </div>
                                     </div>
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label for="entry_ip">IP Address</label>
+                                            <label for="entry_ip">
+                                                <i class="fas fa-network-wired"></i> IP Address
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -97,7 +106,9 @@
                                 <div class="row text-center">
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label for="entry_time">Waktu Absensi</label>
+                                            <label for="entry_time">
+                                                <i class="fas fa-clock"></i> Waktu Absensi
+                                            </label>
                                             <input
                                             type="text"
                                             value="{{ Carbon\Carbon::parse($attendance->created_at)->format('d-m-Y,  H:i:s') }}"
@@ -112,7 +123,9 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="entry_location">Lokasi Absensi</label>
+                                            <label for="entry_location">
+                                                <i class="fas fa-map-marker-alt"></i> Lokasi Absensi
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -126,7 +139,9 @@
                                     </div>
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label for="entry_ip">IP Address</label>
+                                            <label for="entry_ip">
+                                                <i class="fas fa-network-wired"></i> IP Address
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -145,7 +160,9 @@
                                 <div class="row text-center">
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label for="exit_time">Waktu Selesai</label>
+                                            <label for="exit_time">
+                                                <i class="fas fa-clock"></i> Waktu Selesai
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -158,27 +175,33 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="exit_location">Lokasi Selesai</label>
+                                            <label for="exit_location">
+                                                <i class="fas fa-map-marker-alt"></i> Lokasi Selesai
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
                                             id="exit_loc"
                                             @if ($attendance)
                                             placeholder="Memuat Lokasi..."
-                                                
+
                                             @else
                                             placeholder="..."
-                                                
+
                                             @endif
                                             disabled
                                             />
                                             <input type="text" name="exit_location"
                                             id="exit_location" hidden>
+                                            <input type="text" name="exit_latitude" id="exit_latitude" hidden>
+                                            <input type="text" name="exit_longitude" id="exit_longitude" hidden>
                                         </div>
                                     </div>
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label for="exit_ip">IP Address</label>
+                                            <label for="exit_ip">
+                                                <i class="fas fa-network-wired"></i> IP Address
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -194,7 +217,9 @@
                                 <div class="row text-center">
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label for="exit_time">Waktu Selesai</label>
+                                            <label for="exit_time">
+                                                <i class="fas fa-clock"></i> Waktu Selesai
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -209,7 +234,9 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="exit_location">Lokasi Selesai</label>
+                                            <label for="exit_location">
+                                                <i class="fas fa-map-marker-alt"></i> Lokasi Selesai
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -223,7 +250,9 @@
                                     </div>
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label for="exit_ip">IP Address</label>
+                                            <label for="exit_ip">
+                                                <i class="fas fa-network-wired"></i> IP Address
+                                            </label>
                                             <input
                                             type="text"
                                             class="form-control text-center"
@@ -238,26 +267,43 @@
                                     </div>
                                 </div>
                                 @endif
-                                
-                                
+
+
                             </div>
                             <!-- /.card-body -->
                             @if (!$registered_attendance)
                             <div class="card-footer" >
                                 @if (!$attendance)
-                                <button type="submit" class="btn btn-primary p-3" style="font-size:1.2rem">
-                                    Absen Masuk
-                                </button>    
+                                <button type="submit" class="btn btn-primary p-3" style="font-size:1.2rem" disabled>
+                                    <i class="fas fa-sign-in-alt"></i> Absen Masuk
+                                </button>
                                 @else
                                 <button type="submit" class="btn btn-primary pull-right p-3" style="font-size:1.2rem">
-                                    Absen Keluar/Selesai
+                                    <i class="fas fa-sign-out-alt"></i> Absen Keluar/Selesai
                                 </button>
                                 @endif
-                            </div>   
+                            </div>
                             @endif
                         <?php } ?>
-                            
+
                         </form>
+                    </div>
+
+                    <!-- Map Section -->
+                    <div class="card card-info mt-3">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-map"></i> Lokasi Absensi Anda
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="map-container" style="height: 300px; width: 100%; border: 1px solid #ddd; border-radius: 5px; background: #f8f9fa;">
+                                <iframe id="map-iframe" src="" width="100%" height="100%" frameborder="0" style="border:0;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>
+                            </div>
+                            <p class="text-muted mt-2">
+                                <i class="fas fa-info-circle"></i> Peta akan diperbarui setelah lokasi Anda dideteksi. Pastikan GPS aktif dan izinkan akses lokasi.
+                            </p>
+                        </div>
                     </div>
 
                 </div>
@@ -282,13 +328,13 @@
 //     if (navigator.geolocation) {
 //         console.log('getting location')
 //         navigator.geolocation.getCurrentPosition(showPosition);
-//     } else { 
+//     } else {
 //         x.innerHTML = "Geolocation is not supported by this browser.";
 //     }
 // }
 
 // function showPosition(position) {
-//     x.innerHTML = "Latitude: " + position.coords.latitude + 
+//     x.innerHTML = "Latitude: " + position.coords.latitude +
 //     "<br>Longitude: " + position.coords.longitude;
 // }
 // /attendance/get-location
@@ -297,8 +343,8 @@ $(document).ready(function() {
         console.log("gl available");
         navigator.geolocation.getCurrentPosition(position => {
             console.log(position.coords.latitude + "," + position.coords.longitude);
-            
-            $.post("/employee/attendance/get-location", 
+
+            $.post("/employee/attendance/get-location",
             {
                 lat: position.coords.latitude,
                 lon: position.coords.longitude,
@@ -306,18 +352,62 @@ $(document).ready(function() {
             }
             , function(data) {
                 console.log(!'{{ $registered_attendance }}')
+
+                // Set waktu klien
+                var currentTime = new Date().toLocaleTimeString('en-GB');
+                $('#entry_time').val(currentTime);
+                if('{{ $attendance }}') {
+                    $('#exit_time').val(currentTime);
+                }
+
+                // Validasi lokasi Rumah Sakit
+                if (data.includes("Rumah Sakit")) {
                     $('#entry_loc').val(data);
                     $('#entry_location').val(data);
+                    $('#entry_latitude').val(position.coords.latitude);
+                    $('#entry_longitude').val(position.coords.longitude);
                     if('{{ $attendance }}') {
                         $('#exit_loc').val(data);
                         $('#exit_location').val(data);
+                        $('#exit_latitude').val(position.coords.latitude);
+                        $('#exit_longitude').val(position.coords.longitude);
                     }
+
+                    // Enable tombol submit jika di area Rumah Sakit
+                    $('button[type="submit"]').prop('disabled', false);
+
+                    // Update map
+                    $('#map-iframe').attr('src', 'https://maps.google.com/maps?q=' + position.coords.latitude + ',' + position.coords.longitude + '&output=embed');
+                } else {
+                    $('#entry_loc').val(data);
+                    $('#entry_location').val(data);
+                    $('#entry_latitude').val(position.coords.latitude);
+                    $('#entry_longitude').val(position.coords.longitude);
+                    if('{{ $attendance }}') {
+                        $('#exit_loc').val(data);
+                        $('#exit_location').val(data);
+                        $('#exit_latitude').val(position.coords.latitude);
+                        $('#exit_longitude').val(position.coords.longitude);
+                    }
+
+                    // Warning jika diluar area
+                    alert('Peringatan: Anda berada diluar area Rumah Sakit. Absensi tetap dicatat.');
+
+                    // Update map anyway
+                    $('#map-iframe').attr('src', 'https://maps.google.com/maps?q=' + position.coords.latitude + ',' + position.coords.longitude + '&output=embed');
+                }
             });
         }, function() {
             $('#address').val('Denied Permission to retreive location');
+            $('#entry_loc').val('Lokasi tidak tersedia');
+            $('#entry_location').val('Lokasi tidak tersedia');
+            $('#map-iframe').attr('src', 'https://maps.google.com/maps?q=0,0&output=embed');
         });
     } else {
         $('#address').html("Location not available");
+        $('#entry_loc').val('Geolocation tidak didukung');
+        $('#entry_location').val('Geolocation tidak didukung');
+        $('#map-iframe').attr('src', 'https://maps.google.com/maps?q=0,0&output=embed');
     }
 });
 </script>

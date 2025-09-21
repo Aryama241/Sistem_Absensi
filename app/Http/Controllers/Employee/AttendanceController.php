@@ -26,19 +26,37 @@ class AttendanceController extends Controller
         }
     }
     public function location(Request $request) {
-        
-        $response = Http::get('https://nominatim.openstreetmap.org/reverse?format=geojson&lat='.$request->lat.'&lon='.$request->lon);
-        // dd();
-        // $result = 'https://maps.googleapis.com/maps/api/geocode/json?latlng=' . $request->lat . ',' . $request->lon . '&key=AIzaSyC_spXZlR87VF9qq073nAhFGZ-f3K6enqk';
-        // $file_contents = file_get_contents($result);
+        // Lokasi Rumah Sakit dengan koordinat yang ditentukan
+        $target_lat = 2.980512540240018;
+        $target_lon = 99.63266388086812;
 
-        // $json_decode = json_decode($file_contents);
-        // echo  $json_decode->results[0]->formatted_address;
-        // $response = array(
-        //     'status' => 'success',
-        //     'result' => $json_decode
-        // );
-        return $response->json()['features'][0]['properties']['display_name'];
+        // Cek apakah lokasi berada dalam radius 100 meter dari Rumah Sakit
+        $distance = $this->calculateDistance($request->lat, $request->lon, $target_lat, $target_lon);
+
+        if ($distance <= 100) { // 100 meter radius
+            return "Rumah Sakit - Setio Husodo, Sumatera Utara";
+        } else {
+            return "Diluar Area Rumah Sakit - " . $distance . " meter dari lokasi";
+        }
+    }
+
+
+
+    private function calculateDistance($lat1, $lon1, $lat2, $lon2) {
+        $earth_radius = 6371000; // Earth radius in meters
+
+        $lat1 = deg2rad($lat1);
+        $lon1 = deg2rad($lon1);
+        $lat2 = deg2rad($lat2);
+        $lon2 = deg2rad($lon2);
+
+        $dlat = $lat2 - $lat1;
+        $dlon = $lon2 - $lon1;
+
+        $a = sin($dlat/2) * sin($dlat/2) + cos($lat1) * cos($lat2) * sin($dlon/2) * sin($dlon/2);
+        $c = 2 * atan2(sqrt($a), sqrt(1-$a));
+
+        return round($earth_radius * $c, 2);
     }
 
     // Opens view for attendance register form
@@ -53,36 +71,48 @@ class AttendanceController extends Controller
         if($last_attendance) {
             if($last_attendance->created_at->format('d') == Carbon::now()->format('d')){
                 $data['attendance'] = $last_attendance;
-                if($last_attendance->registered)
+                if($last_attendance->exit_location)
                     $data['registered_attendance'] = 'ya';
             }
         }
-        return view('employee.attendance.create')->with($data);   
+        return view('employee.attendance.create')->with($data);
     }
 
     // Simpan data record absensi
     public function store(Request $request, $employee_id) {
+        $employee = \App\Employee::findOrFail($employee_id);
         $attendance = new Attendance([
             'employee_id' => $employee_id,
             'entry_ip' => $request->ip(),
-            'time' => date('h'),
-            'entry_location' => $request->entry_location ?? 'Geo Tag Expired'
+            'time' => $request->entry_time ?? date('H:i:s'),
+            'entry_location' => $request->entry_location ?? 'Geo Tag Expired',
+            'entry_latitude' => $request->entry_latitude,
+            'entry_longitude' => $request->entry_longitude
         ]);
+        // Check if attendance time is later than employee's entry_time
+        $attendanceTime = \Carbon\Carbon::parse($attendance->time);
+        $employeeEntryTime = \Carbon\Carbon::parse($employee->entry_time);
+
+        if($employeeEntryTime && $attendanceTime->greaterThan($employeeEntryTime)) {
+            $attendance->registered = 'terlambat';
+            $request->session()->flash('success', 'Absensi Anda berhasil direkam sistem dengan catatan keterlambatan');
+        } else {
+            $attendance->registered = 'tepat waktu';
+            $request->session()->flash('success', 'Absensi Anda berhasil direkam sistem');
+        }
+
         $attendance->save();
-        if(date('h')<=9) {
-         $request->session()->flash('success', 'Absensi Anda berhasil direkam sistem');
-         } else {
-            $request->session()->flash('success', ' Absensi Anda berhasil direkam sistem dengan catatan keterlambatan');
-         }
+
         return redirect()->route('employee.attendance.create')->with('employee', Auth::user()->employee);
     }
 
-    // Hapus data record absensi
+    // Update data record absensi
     public function update(Request $request, $attendance_id) {
         $attendance = Attendance::findOrFail($attendance_id);
         $attendance->exit_ip = $request->ip();
         $attendance->exit_location = $request->exit_location;
-        $attendance->registered = 'ya';
+        $attendance->exit_latitude = $request->exit_latitude;
+        $attendance->exit_longitude = $request->exit_longitude;
         $attendance->save();
         $request->session()->flash('success', 'Absensi Anda berhasil diakhiri');
         return redirect()->route('employee.attendance.create')->with('employee', Auth::user()->employee);
@@ -135,7 +165,7 @@ class AttendanceController extends Controller
                     }
                 }
                 $filter = true;
-            }   
+            }
         }
         if ($attendances)
             $attendances = $attendances->reverse()->values();

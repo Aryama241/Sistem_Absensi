@@ -31,19 +31,19 @@
                 @else
                 <img src="/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
                 @endif
-        
+
                 <p>
                     {{ Auth::user()->name }}
                     @if ( Auth::user()->employee )
-                    - {{ Auth::user()->employee->desg }}, {{ Auth::user()->employee->department->name }}
-                    @endif 
+                    - {{ Auth::user()->employee->desg }}, {{ Auth::user()->employee->department ? Auth::user()->employee->department->name : 'Tidak ada' }}
+                    @endif
                 </p>
                 </li>
                 <!-- Menu Body -->
                 <li class="user-body text-center">
                     @if ( Auth::user()->employee )
                     <small>Terdaftar Sejak {{ Carbon\Carbon::parse(Auth::user()->employee->join_date)->format('d M, Y') }}</small>
-                    @endif 
+                    @endif
                 <!-- /.row -->
                 </li>
                 <!-- Menu Footer-->
@@ -56,7 +56,7 @@
                     @endif
                 </div>
                 <div class="pull-right">
-                    <a href="{{ route('logout') }}" 
+                    <a href="{{ route('logout') }}"
                     class="btn btn-default btn-flat"
                     onclick="event.preventDefault();
                     document.getElementById('logout-form').submit();"

@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
 
@@ -13,7 +13,7 @@
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item">
-                        <a href="#">Home</a>
+                        <a href="{{ route('employee.index') }}">Home</a>
                     </li>
                     <li class="breadcrumb-item active">
                         Profile
@@ -41,7 +41,7 @@
                         @csrf
                         @method('PUT')
                     <div class="card-body">
-                        
+
                             <fieldset>
                                 <div class="form-group">
                                     <label for="">Nama Awal</label>
@@ -76,6 +76,15 @@
                                             <option value="Female" selected>Perempuan</option>
                                         @endif
                                     </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="">Nomor Telepon</label>
+                                    <input type="text" name="phone" value="{{ $employee->phone }}" class="form-control" placeholder="Masukkan nomor telepon">
+                                    @error('phone')
+                                        <div class="text-danger">
+                                            {{ $message }}
+                                        </div>
+                                    @enderror
                                 </div>
                                 <div class="form-group">
                                     <label for="join_date">Tanggal Bergabung</label>
@@ -120,10 +129,10 @@
                                         </div>
                                     @enderror
                                 </div>
-                                
+
                             </fieldset>
-                            
-                        
+
+
                     </div>
                     <div class="card-footer text-center">
                         <button type="submit" class="btn btn-flat btn-primary" style="width: 40%; font-size:1.3rem">Simpan</button>
@@ -132,7 +141,7 @@
                 </div>
             </div>
         </div>
-        
+
     </div>
     <!-- /.container-fluid -->
 </section>

@@ -1,48 +1,21 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
 
-<!-- Content Header (Page header) -->
-<div class="content-header">
-    <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0 text-dark">Tambah Karyawan</h1>
-            </div>
-            <!-- /.col -->
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('admin.index') }}">Halaman Utama</a>
-                    </li>
-                    <li class="breadcrumb-item active">
-                        Tambah Karyawan
-                    </li>
-                </ol>
-            </div>
-            <!-- /.col -->
-        </div>
-        <!-- /.row -->
-    </div>
-    <!-- /.container-fluid -->
-</div>
-<!-- /.content-header -->
-
 <!-- Main content -->
-<section class="content">
     <div class="container">
         <div class="row">
-            <div class="col-lg-6 col-md-8 mx-auto">
+            <div class="col-lg-8 col-md-10 mx-auto">
                 <div class="card card-primary">
                     <div class="card-header">
-                        <h5 class="text-center mt-2">Tambah Karyawan Baru</h5>
+                        <h5 class="text-center mt-2"></h5>
                     </div>
                     @include('messages.alerts')
-                    <form action="{{ route('admin.employees.store') }}" method="POST" enctype="multipart/form-data">
+                   <form action="{{ route('admin.employees.register.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('POST')
                     <div class="card-body">
-                        
+
                             <fieldset>
                                 <div class="form-group">
                                     <label for="">Nama Awal</label>
@@ -105,41 +78,24 @@
                                         <label for="">Jabatan</label>
                                         <select name="desg" class="form-control">
                                             <option hidden disabled selected value> -- Pilih Opsi -- </option>
-                                            @foreach ($desgs as $desg)
-                                                <option value="{{ $desg }}"
-                                                @if (old('desg') == $desg)
-                                                    selected
-                                                @endif
-                                                >
-                                                    {{ $desg }}
+                                                </option><option value="HRD">HRD
+                                                <option value="Manajer">Manajer
+                                                </option><option value="Asisten Manajer">Asisten Manajer
+                                                </option><option value="Kepala Divisi">Kepala Divisi
+                                                </option><option value="Staff">Staff
+                                                </option><option value="Magang">Magang
                                                 </option>
-                                            @endforeach
                                         </select>
-                                        @error('desg')
-                                        <div class="text-danger">
-                                            Silahkan Pilih Opsi Valid
-                                        </div>
-                                        @enderror
                                     </div>
                                     <div class="col-md-6">
                                         <label for="">Department</label>
                                         <select name="department_id" class="form-control">
                                             <option hidden disabled selected value> -- Pilih Opsi -- </option>
-                                            @foreach ($departments as $department)
-                                                <option value="{{ $department->id }}"
-                                                    @if (old('department_id') == $department->id)
-                                                        selected
-                                                    @endif    
-                                                >
-                                                    {{ $department->name }}
-                                                </option>
-                                            @endforeach
+                                            <?php $conn = mysqli_connect("localhost","root","","absensi");
+                                            $dt=mysqli_query($conn,"SELECT * FROM departments");
+                                            while($dt2=mysqli_fetch_array($dt)) { echo"<option value=".$dt2['id'].">".$dt2['name']."
+                                                </option>"; }?>
                                         </select>
-                                        @error('department')
-                                        <div class="text-danger">
-                                            Silahkan Pilih Opsi Valid
-                                        </div>
-                                    @enderror
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -150,6 +106,39 @@
                                             {{ $message }}
                                         </div>
                                     @enderror
+                                </div>
+                                <div class="form-group">
+                                    <label for="">Nomor Telepon</label>
+                                    <input type="text" name="phone" value="{{ old('phone') }}" class="form-control" placeholder="Contoh: 08123456789">
+                                    @error('phone')
+                                        <div class="text-danger">
+                                            {{ $message }}
+                                        </div>
+                                    @enderror
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="entry_time">Waktu Masuk Kerja</label>
+                                            <input type="time" class="form-control" id="entry_time" name="entry_time" value="{{ old('entry_time') }}">
+                                            @error('entry_time')
+                                                <div class="text-danger">
+                                                    {{ $message }}
+                                                </div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="exit_time">Waktu Keluar Kerja</label>
+                                            <input type="time" class="form-control" id="exit_time" name="exit_time" value="{{ old('exit_time') }}">
+                                            @error('exit_time')
+                                                <div class="text-danger">
+                                                    {{ $message }}
+                                                </div>
+                                            @enderror
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <label for="">Foto</label>
@@ -178,21 +167,27 @@
                                         </div>
                                     @enderror
                                 </div>
+                                <div class="form-group">
+                                    <div class="form-check">
+                                        <input type="checkbox" name="is_admin" id="is_admin" class="form-check-input" value="1" {{ old('is_admin') ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="is_admin">Jadikan sebagai Admin</label>
+                                    </div>
+                                </div>
                             </fieldset>
-                            
-                        
+
+
                     </div>
                     <div class="card-footer text-center">
                         <button type="submit" class="btn btn-flat btn-primary" style="width: 40%; font-size:1.3rem">Tambah</button>
+                        <a href="{{ route('admin.employees.index') }}"><button type="button" class="btn btn-flat btn-primary" style="width: 40%; background: orange;font-size:1.3rem">Batal</button></a>
                     </div>
                 </form>
                 </div>
             </div>
         </div>
-        
+
     </div>
     <!-- /.container-fluid -->
-</section>
 <!-- /.content -->
 
 <!-- /.content-wrapper -->
@@ -238,7 +233,7 @@
                 }
             });
         }
-        
+
     });
 </script>
 @endsection

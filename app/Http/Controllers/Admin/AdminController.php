@@ -12,11 +12,41 @@ use Intervention\Image\ImageManagerStatic as Image;
 use App\Employee;
 use App\Department;
 use App\User;
+use Carbon\Carbon;
 
 class AdminController extends Controller
 {
     public function index() {
-        return view('admin.index');
+        // Get statistics for dashboard
+        $totalEmployees = Employee::count();
+        $totalDepartments = Department::count();
+        $todayAttendance = \App\Attendance::whereDate('created_at', Carbon::today())->count();
+        $pendingLeaves = \App\Leave::where('status', 'pending')->count();
+
+        // Get attendance data for chart (last 7 days)
+        $attendanceData = [];
+        $dates = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = Carbon::today()->subDays($i);
+            $dates[] = $date->format('d M');
+            $attendanceData[] = \App\Attendance::whereDate('created_at', $date)->count();
+        }
+
+        // Get recent activities
+        $recentActivities = \App\Attendance::with('employee')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('admin.index', compact(
+            'totalEmployees',
+            'totalDepartments',
+            'todayAttendance',
+            'pendingLeaves',
+            'attendanceData',
+            'dates',
+            'recentActivities'
+        ));
     }
 
     public function reset_password() {
@@ -64,9 +94,9 @@ class AdminController extends Controller
         $user_admin->name = ''.$request->first_name.' '.$request->last_name.'';
         $admin->first_name = $request->first_name;
         $admin->last_name = $request->last_name;
-        $admin->dob = $request->dob;
+        $admin->dob = Carbon::parse($request->dob)->format('Y-m-d');
         $admin->sex = $request->gender;
-        $admin->join_date = $request->join_date;
+        $admin->join_date = Carbon::parse($request->join_date)->format('Y-m-d');
         $admin->desg = $request->desg;
         $admin->department_id = $request->department_id;
         if ($request->hasFile('photo')) {
@@ -75,7 +105,7 @@ class AdminController extends Controller
                 $old_filepath = public_path(DIRECTORY_SEPARATOR.'storage'.DIRECTORY_SEPARATOR.'employee_photos'.DIRECTORY_SEPARATOR. $admin->photo);
                 if(file_exists($old_filepath)) {
                     unlink($old_filepath);
-                }    
+                }
             }
             // GET FILENAME
             $filename_ext = $request->file('photo')->getClientOriginalName();
@@ -89,7 +119,7 @@ class AdminController extends Controller
             // $path = $request->file('photo')->storeAs('public'.DIRECTORY_SEPARATOR.'employee_photos', $filename_store);
             // add new file name
             $image = $request->file('photo');
-            $image_resize = Image::make($image->getRealPath());              
+            $image_resize = Image::make($image->getRealPath());
             $image_resize->resize(300, 300);
             $image_resize->save(public_path(DIRECTORY_SEPARATOR.'storage/employee_photos/'.DIRECTORY_SEPARATOR.$filename_store));
             $admin->photo = $filename_store;

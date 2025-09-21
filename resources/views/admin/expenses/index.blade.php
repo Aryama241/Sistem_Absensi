@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
     <!-- Content Header (Page header) -->
@@ -6,7 +6,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">Daftar Lembur</h1>
+                    <h1 class="m-0 text-dark"></h1>
                 </div>
                 <!-- /.col -->
                 <div class="col-sm-6">
@@ -66,7 +66,7 @@
                                         <td>{{ $expense->reason }}</td>
                                         <td>
                                             <h5>
-                                                <span 
+                                                <span
                                                 @if ($expense->status == 'pending')
                                                     class="badge badge-pill badge-warning"
                                                 @elseif($expense->status == 'ditolak')
@@ -76,7 +76,7 @@
                                                 @endif
                                                 >
                                                     {{ ucfirst($expense->status) }}
-                                                </span> 
+                                                </span>
                                             </h5>
                                         </td>
                                         <td>{{ $expense->amount }}</td>
@@ -85,13 +85,13 @@
                                             @if ($expense->receipt)
                                             <button type="button" class="btn btn-flat btn-primary" data-toggle="modal" data-target="#exampleModalCenter{{ $index + 1 }}">
                                                 Lihat Bukti Absen Lembur
-                                            </button>  
+                                            </button>
                                             @else
                                             Belum Ada File Upload
                                             @endif
                                         </td>
                                         <td>
-                                            <button 
+                                            <button
                                             class="btn btn-flat btn-info"
                                             data-toggle="modal"
                                             data-target="#deleteModalCenter{{ $index + 1 }}"
@@ -125,7 +125,7 @@
                                                 <div class="card-header">
                                                     <h5 style="text-align: center !important">Update Status Lembur</h5>
                                                 </div>
-                                                <form 
+                                                <form
                                                     action="{{ route('admin.expenses.update', $expenses->get($i-1)->id) }}"
                                                     method="POST"
                                                 >
@@ -141,7 +141,7 @@
                                                                 <option value="ditolak">Ditolak</option>
                                                             </select>
                                                         </div>
-                                                        
+
                                                 </div>
                                                 <div class="card-footer text-center">
                                                     <button type="submit" class="btn flat btn-info">Update</button>

@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
 
@@ -7,7 +7,7 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0 text-dark">Profil</h1>
+                <h1 class="m-0 text-dark"></h1>
             </div>
             <!-- /.col -->
             <div class="col-sm-6">
@@ -63,7 +63,7 @@
                                 <td>Jenis Kelamin</td>
                                 <td>{{ $employee->sex }}</td>
                             </tr>
-                            
+
                             <tr>
                                 <td>Tanggal Bergabung</td>
                                 <td>{{ Carbon\Carbon::parse($employee->join_date)->format('d M, Y') }}</td>
@@ -74,21 +74,25 @@
                             </tr>
                             <tr>
                                 <td>Department</td>
-                                <td>{{ $employee->department->name }}</td>
+                                <td>{{ $employee->department ? $employee->department->name : 'Tidak ada' }}</td>
                             </tr>
                             <tr>
                                 <td>Gaji</td>
                                 <td>Rp. {{ $employee->salary }}</td>
                             </tr>
+                            <tr>
+                                <td>Nomor Telepon</td>
+                                <td>{{ $employee->phone ?: 'Tidak ada' }}</td>
+                            </tr>
                         </table>
                     </div>
                     <div class="card-footer text-center" style="height: 2rem">
-                        
+
                     </div>
                 </div>
             </div>
         </div>
-        
+
     </div>
     <!-- /.container-fluid -->
 </section>

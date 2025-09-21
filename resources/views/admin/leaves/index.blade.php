@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
     <!-- Content Header (Page header) -->
@@ -6,7 +6,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">Daftar Cuti Karyawan</h1>
+                    <h1 class="m-0 text-dark"></h1>
                 </div>
                 <!-- /.col -->
                 <div class="col-sm-6">
@@ -67,13 +67,31 @@
                                     <tr>
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ Carbon\Carbon::parse($leave->created_at)->format('d-m-Y') }}</td>
-                                        <td>{{ $leave->employee->first_name.' '.$leave->employee->last_name }}</td>
-                                        <td>{{ $leave->employee->department }}</td>
-                                        <td>{{ $leave->employee->desg }}</td>
+                                        <td>
+                                            @if($leave->employee)
+                                                {{ $leave->employee->first_name.' '.$leave->employee->last_name }}
+                                            @else
+                                                <span class="text-muted">Karyawan tidak ditemukan</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if($leave->employee && $leave->employee->department)
+                                                {{ $leave->employee->department }}
+                                            @else
+                                                <span class="text-muted">-</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if($leave->employee)
+                                                {{ $leave->employee->desg }}
+                                            @else
+                                                <span class="text-muted">-</span>
+                                            @endif
+                                        </td>
                                         <td>{{ $leave->reason }}</td>
                                         <td>
                                             <h5>
-                                                <span 
+                                                <span
                                                 @if ($leave->status == 'pending')
                                                     class="badge badge-pill badge-warning"
                                                 @elseif($leave->status == 'ditolak')
@@ -83,19 +101,19 @@
                                                 @endif
                                                 >
                                                     {{ ucfirst($leave->status) }}
-                                                </span> 
+                                                </span>
                                             </h5>
                                         </td>
                                         <td>{{ ucfirst($leave->half_day) }}</td>
                                         <td>{{ Carbon\Carbon::parse($leave->start_date)->format('d-m-Y')}}</td>
-                                        @if($leave->end_date) 
+                                        @if($leave->end_date)
                                         <td>{{ Carbon\Carbon::parse($leave->end_date)->format('d-m-Y') }}</td>
                                         @else
                                         <td>Sehari</td>
                                         @endif
                                         <td>{{ $leave->description }}</td>
                                         <td>
-                                            <button 
+                                            <button
                                             class="btn btn-flat btn-info"
                                             data-toggle="modal"
                                             data-target="#deleteModalCenter{{ $index + 1 }}"
@@ -116,7 +134,7 @@
                                                 <div class="card-header">
                                                     <h5 style="text-align: center !important">Ubah Status Cuti</h5>
                                                 </div>
-                                                <form 
+                                                <form
                                                     action="{{ route('admin.leaves.update', $leaves->get($i-1)->id) }}"
                                                     method="POST"
                                                 >
@@ -132,7 +150,7 @@
                                                                 <option value="ditolak">Ditolak</option>
                                                             </select>
                                                         </div>
-                                                        
+
                                                 </div>
                                                 <div class="card-footer text-center">
                                                     <button type="submit" class="btn flat btn-info">Update</button>

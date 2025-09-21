@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
 
@@ -13,7 +13,7 @@
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item">
-                        <a href="#">Home</a>
+                        <a href="{{ route('employee.index') }}">Home</a>
                     </li>
                     <li class="breadcrumb-item active">
                         Profile
@@ -63,7 +63,7 @@
                                 <td>Jenis Kelamin</td>
                                 <td>{{ $employee->sex }}</td>
                             </tr>
-                            
+
                             <tr>
                                 <td>Tanggal Bergabung</td>
                                 <td>{{ Carbon\Carbon::parse($employee->join_date)->format('d M, Y') }}</td>
@@ -74,11 +74,15 @@
                             </tr>
                             <tr>
                                 <td>Department</td>
-                                <td>{{ $employee->department->name }}</td>
+                                <td>{{ $employee->department ? $employee->department->name : 'Tidak ada' }}</td>
                             </tr>
                             <tr>
                                 <td>Gaji</td>
                                 <td>Rp. {{ $employee->salary }}</td>
+                            </tr>
+                            <tr>
+                                <td>Nomor Telepon</td>
+                                <td>{{ $employee->phone ?: 'Tidak ada' }}</td>
                             </tr>
                         </table>
                     </div>
@@ -89,7 +93,7 @@
                 </div>
             </div>
         </div>
-        
+
     </div>
     <!-- /.container-fluid -->
 </section>

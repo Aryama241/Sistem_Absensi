@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
     <!-- Content Header (Page header) -->
@@ -40,9 +40,9 @@
                             </h3>
                         </div>
                         @include('messages.alerts')
-                        <form 
-                        action="{{ route('employee.expenses.store', $employee->id) }}" 
-                        method="POST" 
+                        <form
+                        action="{{ route('employee.expenses.store', $employee->id) }}"
+                        method="POST"
                         enctype="multipart/form-data"
                         >
                             @csrf
@@ -65,15 +65,29 @@
                                     </div>
                                     @enderror
                                 </div>
-                                <p style="font-size:10px;color:blue;font-style:italic">
-                                    Hari ini : {{ date('d F Y') }}<br>
-                                    total lembur : {{ $jumlah_jam_lembur }} Jam<br>
-                                    upah lembur = {{ $overtime_cost }} per Jam
-                                </p>
+                                <div class="alert alert-info">
+                                    <strong>Informasi Hari Ini:</strong><br>
+                                    Tanggal: {{ date('d F Y') }}<br>
+                                    @if($has_attendance_today && $jam_absen_out)
+                                        Jam Keluar: {{ $jam_absen_out }}<br>
+                                        Total Lembur: {{ $jumlah_jam_lembur }} Jam<br>
+                                        Upah Lembur: Rp {{ number_format($overtime_cost, 0, ',', '.') }} per Jam
+                                    @else
+                                        <span class="text-danger">Belum ada absensi hari ini atau belum absen keluar</span>
+                                    @endif
+                                </div>
                                 <div class="form-group">
                                     <label for="">Estimasi Total Upah Lembur</label>
-                                    <input disabled type="text" name="amount2" value="{{ $upah_lembur }}" class="form-control">
-                                    <input type="text" name="amount" value="{{ $upah_lembur }}" style="display: none;">
+                                    @if($has_attendance_today && $upah_lembur > 0)
+                                    <input disabled type="text" name="amount2" value="Rp {{ number_format($upah_lembur, 0, ',', '.') }}" class="form-control">
+                                    <input type="hidden" name="amount" value="{{ $upah_lembur }}">
+                                    @elseif($has_attendance_today && $upah_lembur == 0)
+                                    <input disabled type="text" name="amount2" value="Tidak ada lembur yang dapat diklaim (waktu keluar sebelum jam lembur)" class="form-control">
+                                    <input type="hidden" name="amount" value="0">
+                                    @else
+                                    <input disabled type="text" name="amount2" value="Belum ada absensi hari ini" class="form-control">
+                                    <input type="hidden" name="amount" value="0">
+                                    @endif
                                     @error('amount')
                                     <div class="text-danger">
                                         {{ $message }}
@@ -107,6 +121,6 @@
 @section('extra-js')
 
 <script>
-    
+
 </script>
 @endsection

@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
     <!-- Content Header (Page header) -->
@@ -41,7 +41,7 @@
                     <div class="card-body">
                         <div class="input-group mx-auto" style="width:70%">
                             <span class="input-group-text"><i class="fa fa-calendar" aria-hidden="true"></i></span>
-                            <input type="text" name="date" id="date" class="form-control text-center" >
+                            <input type="text" name="date" id="date" class="form-control text-center" value="{{ $date ?? date('d-m-Y') }}">
                         </div>
                     </div>
                     <div class="card-footer text-center">
@@ -51,19 +51,21 @@
                 </div>
             </div>
         </div>
+
+
+
         <div class="row">
-            <div class="col-lg-8 mx-auto">
+            <div class="col-lg-12 mx-auto">
                 @include('messages.alerts')
                 <div class="card card-primary">
                     <div class="card-header">
                         <div class="card-title text-center">
                             @if ($date)
-                            Absensi Karyawan berdasarkan rentang tanggal {{ $date }}                                
+                            Absensi Karyawan berdasarkan rentang tanggal {{ $date }}
                             @else
                             Absensi Karyawan Hari ini
                             @endif
                         </div>
-                        
                     </div>
                     <div class="card-body">
                         @if ($employees->count())
@@ -73,12 +75,15 @@
                                     <th>#</th>
                                     <th>Nama</th>
                                     <th>Riwayat Database</th>
-                                    <th class="none">Riwayat Awal Absensi</th>
-                                    <th>Riwayat Absensi</th>
-                                    <th class="none">Riwayat Akhir Absensi</th>
-                                    <th>Lokasi</th>
+                                    <th class="none">Riwayat Absensi Masuk</th>
+                                    <th>Status Masuk</th>
+                                    <th class="none">Riwayat Absensi Keluar</th>
+                                    <th>Status Keluar</th>
+                                    <!-- <th>Jam Masuk</th>
+                                    <th>Jam Keluar</th> -->
+                                    <th>Map</th>
                                     <th>Jabatan</th>
-                                    <th class="none">Aksi</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -89,41 +94,73 @@
                                     @if($employee->attendanceToday)
                                         <td><h6 class="text-center"><span class="badge badge-pill badge-success">Terekam</span></h6></td>
                                         <td>
-                                            Terekam sejak {{ Carbon\Carbon::parse($employee->attendanceToday->created_at)->format('H:i:s') }} dari {{ $employee->attendanceToday->entry_location}} dengan alamat IP {{ $employee->attendanceToday->entry_ip}}
+                                            Terekam sejak {{ $employee->attendanceToday->time }} dari {{ $employee->attendanceToday->entry_location}} dengan alamat IP {{ $employee->attendanceToday->entry_ip}}
                                         </td>
-                                        @if($employee->attendanceToday->time<=9 && $employee->attendanceToday->time>=7)
-                                            <td><h6 class="text-center"><span class="badge badge-pill badge-success">Hadir Tepat Waktu</span></h6></td>
-                                        @elseif ($employee->attendanceToday->time>9 && $employee->attendanceToday->time<=17)
+                                        @php
+                                            $attendanceHour = \Carbon\Carbon::parse($employee->attendanceToday->time)->hour;
+                                            $entryHour = $employee->entry_time ? \Carbon\Carbon::parse($employee->entry_time)->hour : 7;
+                                            $exitHour = $employee->exit_time ? \Carbon\Carbon::parse($employee->exit_time)->hour : 17;
+                                            $isNightShift = $exitHour < $entryHour;
+                                            if ($isNightShift) {
+                                                $isValidTime = $attendanceHour >= $entryHour || $attendanceHour <= $exitHour;
+                                            } else {
+                                                $isValidTime = $attendanceHour >= $entryHour && $attendanceHour <= $exitHour;
+                                            }
+                                        @endphp
+                                        @if(!$isValidTime)
+                                            <td><h6 class="text-center"><span class="badge badge-pill badge-danger">Absensi Tidak Valid</span></h6></td>
+                                        @elseif($employee->attendanceToday->registered == 'terlambat')
                                             <td><h6 class="text-center"><span class="badge badge-pill badge-warning">Hadir Terlambat</span></h6></td>
                                         @else
-                                           ?><td><h6 class="text-center"><span class="badge badge-pill badge-danger">Absensi Tidak Valid</span></h6></td>
+                                            <td><h6 class="text-center"><span class="badge badge-pill badge-success">Hadir Tepat Waktu</span></h6></td>
                                         @endif
 
-                                        @if(!empty($employee->attendanceToday->exit_location))
-                                            <td>
-                                                Terekam sejak {{ Carbon\Carbon::parse($employee->attendanceToday->updated_at)->format('H:i:s') }} dari {{ $employee->attendanceToday->exit_location}} dengan alamat IP {{ $employee->attendanceToday->exit_ip}}
-                                            </td>
-                                        @else
-                                            <td>
-                                                <h6 class="text-center"><span class="badge badge-pill badge-danger">Belum Ada Riwayat</span></h6></td>
-                                            </td>
-                                        @endif
+                                        <td>
+                                            @if(!empty($employee->attendanceToday->exit_location))
+                                                Absensi Keluar
+                                            @else
+                                                Belum Absen Keluar
+                                            @endif
+                                        </td>
+                                        <!-- <td>{{ $employee->attendanceToday->time ?? '-' }}</td>
+                                        <td>{{ $employee->attendanceToday->updated_at ? \Carbon\Carbon::parse($employee->attendanceToday->updated_at)->format('H:i:s') : '-' }}</td> -->
                                     @else
                                         <td><h6 class="text-center"><span class="badge badge-pill badge-danger">Belum Ada Riwayat</span></h6></td>
                                         <td><h6 class="text-center"><span class="badge badge-pill badge-danger">Belum Ada Riwayat</span></h6></td>
                                         <td><h6 class="text-center"><span class="badge badge-pill badge-danger">Belum Ada Riwayat</span></h6></td>
                                         <td><h6 class="text-center"><span class="badge badge-pill badge-danger">Belum Ada Riwayat</span></h6></td>
+                                        <!-- <td>-</td>
+                                        <td>-</td> -->
                                     @endif
                                     <td>{{ $employee->attendanceToday->entry_location ?? '-' }}</td>
+                                    <td>
+                                        @if($employee->attendanceToday)
+                                            @if($employee->attendanceToday->entry_latitude && $employee->attendanceToday->entry_longitude)
+                                            <button type="button" class="btn btn-sm btn-info mb-1" data-toggle="modal" data-target="#mapModalEntry{{ $employee->attendanceToday->id }}">
+                                                <i class="fas fa-sign-in-alt"></i> Map Masuk
+                                            </button>
+                                            @endif
+                                            @if($employee->attendanceToday->exit_latitude && $employee->attendanceToday->exit_longitude)
+                                            <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#mapModalExit{{ $employee->attendanceToday->id }}">
+                                                <i class="fas fa-sign-out-alt"></i> Map Keluar
+                                            </button>
+                                            @endif
+                                            @if(!($employee->attendanceToday->entry_latitude && $employee->attendanceToday->entry_longitude) && !($employee->attendanceToday->exit_latitude && $employee->attendanceToday->exit_longitude))
+                                            <span class="text-muted">Tidak ada data lokasi</span>
+                                            @endif
+                                        @else
+                                        <span class="text-muted">Tidak ada data</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $employee->desg }}</td>
                                     <td>
                                         @if($employee->attendanceToday)
-                                        <button 
+                                        <button
                                         class="btn btn-flat btn-danger"
                                         data-toggle="modal"
                                         data-target="#deleteModalCenter{{ $employee->attendanceToday->id }}"
                                         >Hapus Riwayat</button>
-                                        @else 
+                                        @else
                                         Aksi Tidak Tersedia
                                         @endif
                                     </td>
@@ -142,10 +179,10 @@
                                                     <h5 style="text-align: center !important">Yakin ingin dihapus?</h5>
                                                 </div>
                                                 <div class="card-body text-center d-flex" style="justify-content: center">
-                                                    
+
                                                     <button type="button" class="btn flat btn-secondary" data-dismiss="modal">Tidak</button>
-                                                    
-                                                    <form 
+
+                                                    <form
                                                     action="{{ route('admin.employees.attendance.delete', $employees->get($i-1)->attendanceToday->id) }}"
                                                     method="POST"
                                                     >
@@ -169,11 +206,11 @@
                             <h4>Belum Ada Riwayat</h4>
                         </div>
                         @endif
-                        
+
                     </div>
                 </div>
                 <!-- general form elements -->
-                
+
             </div>
         </div>
     </div>
@@ -207,4 +244,51 @@
         });
     });
 </script>
+
 @endsection
+
+<!-- Modals for Maps -->
+@foreach ($employees as $index => $employee)
+    @if($employee->attendanceToday)
+        @if($employee->attendanceToday->entry_latitude && $employee->attendanceToday->entry_longitude)
+        <div class="modal fade" id="mapModalEntry{{ $employee->attendanceToday->id }}" tabindex="-1" role="dialog" aria-labelledby="mapModalEntryLabel{{ $employee->attendanceToday->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="mapModalEntryLabel{{ $employee->attendanceToday->id }}">Lokasi Absensi Masuk - {{ Carbon\Carbon::parse($employee->attendanceToday->created_at)->format('d-m-Y H:i:s') }}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <iframe src="https://maps.google.com/maps?q={{ $employee->attendanceToday->entry_latitude }},{{ $employee->attendanceToday->entry_longitude }}&output=embed" width="100%" height="400" frameborder="0" style="border:0;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
+        @if($employee->attendanceToday->exit_latitude && $employee->attendanceToday->exit_longitude)
+        <div class="modal fade" id="mapModalExit{{ $employee->attendanceToday->id }}" tabindex="-1" role="dialog" aria-labelledby="mapModalExitLabel{{ $employee->attendanceToday->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="mapModalExitLabel{{ $employee->attendanceToday->id }}">Lokasi Absensi Keluar - {{ Carbon\Carbon::parse($employee->attendanceToday->updated_at)->format('d-m-Y H:i:s') }}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <iframe src="https://maps.google.com/maps?q={{ $employee->attendanceToday->exit_latitude }},{{ $employee->attendanceToday->exit_longitude }}&output=embed" width="100%" height="400" frameborder="0" style="border:0;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
+    @endif
+@endforeach

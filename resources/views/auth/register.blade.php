@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
 
@@ -15,7 +15,7 @@
                         @csrf
                         @method('POST')
                     <div class="card-body">
-                        
+
                             <fieldset>
                                 <div class="form-group">
                                     <label for="">Nama Awal</label>
@@ -89,11 +89,11 @@
                                         <label for="">Department</label>
                                         <select name="department_id" class="form-control">
                                             <option hidden disabled selected value> -- Pilih Opsi -- </option>
-                                            <?php $conn = mysqli_connect("localhost","root","","absensi"); 
+                                            <?php $conn = mysqli_connect("localhost","root","","absensi");
                                             $dt=mysqli_query($conn,"SELECT * FROM departments");
                                             while($dt2=mysqli_fetch_array($dt)) { echo"<option value=".$dt2['id'].">".$dt2['name']."
                                                 </option>"; }?>
-                                        </select>                     
+                                        </select>
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -132,9 +132,15 @@
                                         </div>
                                     @enderror
                                 </div>
+                                <div class="form-group">
+                                    <div class="form-check">
+                                        <input type="checkbox" name="is_admin" id="is_admin" class="form-check-input" value="1" {{ old('is_admin') ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="is_admin">Jadikan sebagai Admin</label>
+                                    </div>
+                                </div>
                             </fieldset>
-                            
-                        
+
+
                     </div>
                     <div class="card-footer text-center">
                         <button type="submit" class="btn btn-flat btn-primary" style="width: 40%; font-size:1.3rem">Tambah</button>
@@ -144,7 +150,7 @@
                 </div>
             </div>
         </div>
-        
+
     </div>
     <!-- /.container-fluid -->
 <!-- /.content -->
@@ -192,7 +198,7 @@
                 }
             });
         }
-        
+
     });
 </script>
 @endsection

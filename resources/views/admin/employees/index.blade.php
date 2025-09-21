@@ -1,144 +1,161 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
-    <!-- Content Header (Page header) -->
-<div class="content-header">
-    <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0 text-dark">Daftar Karyawan</h1>
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0 text-dark"></h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{{ route('admin.index') }}">Dashboard Admin</a></li>
+                        <li class="breadcrumb-item active">Daftar Karyawan</li>
+                    </ol>
+                </div>
             </div>
-            <!-- /.col -->
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('admin.index') }}">Dashboard Admin</a>
-                    </li>
-                    <li class="breadcrumb-item active">
-                        Daftar Karyawan
-                    </li>
-                </ol>
-            </div>
-            <!-- /.col -->
         </div>
-        <!-- /.row -->
     </div>
-    <!-- /.container-fluid -->
-</div>
-<!-- /.content-header -->
 
     <!-- Main content -->
-<section class="content">
-    <div class="container-fluid">
-        @include('messages.alerts')
-        <div class="row">
-            <div class="col-lg-8 mx-auto">
-                <div class="card card-primary">
-                    <div class="card-header">
-                        <div class="card-title text-center">
-                            Karyawan
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+                    @include('messages.alerts')
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <h3 class="card-title text-center">Daftar Karyawan</h3>
                         </div>
-                        
-                    </div>
-                    <div class="card-body">
-                        @if ($employees->count())
-                        <table class="table table-bordered table-hover" id="dataTable">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Nama</th>
-                                    <th>Department</th>
-                                    <th>Jabatan</th>
-                                    <th>Tanggal Bergabung</th>
-                                    <th>Gaji</th>
-                                    <th class="none">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($employees as $index => $employee)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ $employee->first_name.' '.$employee->last_name }}</td>
-                                    <td>{{ $employee->department->name }}</td>
-                                    <td>{{ $employee->desg }}</td>
-                                    <td>{{ Carbon\Carbon::parse($employee->join_date)->format('d M, Y') }}</td>
-                                    <td>{{ $employee->salary }}</td>
-                                    <td>
-                                        <a href="{{ route('admin.employees.profile', $employee->id) }}" class="btn btn-flat btn-info">Lihat Profil</a>
-                                        <button 
-                                        class="btn btn-flat btn-danger"
-                                        data-toggle="modal" 
-                                        data-target="#deleteModalCenter{{ $index + 1 }}"
-                                        >Hapus Karyawan</button>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                            @for ($i = 1; $i < $employees->count()+1; $i++)
-                                <!-- Modal -->
-                                <div class="modal fade" id="deleteModalCenter{{ $i }}" tabindex="-1" role="dialog" aria-labelledby="deleteModalCenterTitle1{{ $i }}" aria-hidden="true">
+                        <div class="card-body">
+                            @if($employees->count() > 0)
+                                <!-- Info Pagination -->
+                                <div class="mb-3">
+                                    <p class="text-muted">
+                                        Menampilkan {{ $employees->firstItem() }} hingga {{ $employees->lastItem() }} dari {{ $employees->total() }} entri
+                                    </p>
+                                </div>
+
+                                <table class="table table-bordered table-striped table-hover" id="dataTable">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Nama</th>
+                                            <th>Department</th>
+                                            <th>Jabatan</th>
+                                            <th>Tanggal Bergabung</th>
+                                            <th>Gaji</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($employees as $index => $employee)
+                                        <tr>
+                                            <td>{{ $employees->firstItem() + $index }}</td>
+                                            <td>{{ $employee->first_name.' '.$employee->last_name }}</td>
+                                            <td>{{ $employee->department->name ?? 'Tidak ada department' }}</td>
+                                            <td>{{ $employee->desg }}</td>
+                                            <td>{{ Carbon\Carbon::parse($employee->join_date)->format('d M, Y') }}</td>
+                                            <td>Rp {{ number_format($employee->salary, 0, ',', '.') }}</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="{{ route('admin.employees.profile', $employee->id) }}" class="btn btn-sm btn-info" title="Lihat Profil">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="{{ route('admin.employees.edit', $employee->id) }}" class="btn btn-sm btn-warning" title="Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <button type="button" class="btn btn-sm btn-danger" data-toggle="modal" data-target="#deleteModal{{ $employee->id }}" title="Hapus">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+
+                                <!-- Pagination Controls -->
+                                <div class="mt-3 d-flex justify-content-end">
+                                    {{ $employees->links('pagination::bootstrap-4') }}
+                                </div>
+
+                                <!-- Delete Modals -->
+                                @foreach ($employees as $employee)
+                                <div class="modal fade" id="deleteModal{{ $employee->id }}" tabindex="-1" role="dialog" aria-hidden="true">
                                     <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
                                         <div class="modal-content">
-                                            <div class="card card-danger">
-                                                <div class="card-header">
-                                                    <h5 style="text-align: center !important">Yakin ingin dihapus?</h5>
-                                                </div>
-                                                <div class="card-body text-center d-flex" style="justify-content: center">
-                                                    
-                                                    <button type="button" class="btn flat btn-secondary" data-dismiss="modal">Tidak</button>
-                                                    
-                                                    <form 
-                                                    action="{{ route('admin.employees.delete', $employees->get($i-1)->id) }}"
-                                                    method="POST"
-                                                    >
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Konfirmasi Hapus</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body text-center">
+                                                <p>Yakin ingin menghapus karyawan <strong>{{ $employee->first_name.' '.$employee->last_name }}</strong>?</p>
+                                            </div>
+                                            <div class="modal-footer justify-content-center">
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                                                <form action="{{ route('admin.employees.delete', $employee->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
-                                                        <button type="submit" class="btn flat btn-danger ml-1">Ya</button>
-                                                    </form>
-                                                </div>
-                                                <div class="card-footer text-center">
-                                                    <small>Aksi ini tidak bisa dilakukan</small>
-                                                </div>
+                                                    <button type="submit" class="btn btn-danger">Hapus</button>
+                                                </form>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <!-- /.modal -->
-                            @endfor
-                        @else
-                        <div class="alert alert-info text-center" style="width:50%; margin: 0 auto">
-                            <h4>Tidak Ada Data</h4>
+                                @endforeach
+                            @else
+                                <div class="alert alert-info text-center">
+                                    <h5><i class="icon fas fa-info"></i> Tidak Ada Data Karyawan</h5>
+                                    <p>Belum ada karyawan yang terdaftar dalam sistem</p>
+                                </div>
+                            @endif
                         </div>
-                        @endif
-                        
                     </div>
                 </div>
-                <!-- general form elements -->
-                
             </div>
         </div>
-    </div>
-    <!-- /.container-fluid -->
-</section>
+        <!-- /.container-fluid -->
+    </section>
     <!-- /.content -->
-
 @endsection
-@section('extra-js')
 
+@section('extra-css')
+<style>
+    .pagination {
+        margin-bottom: 0;
+    }
+    .page-item.active .page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+    .page-link {
+        color: #007bff;
+    }
+</style>
+@endsection
+
+@section('extra-js')
 <script>
     $(document).ready(function() {
         $('#dataTable').DataTable({
-            responsive:true,
+            responsive: true,
             autoWidth: false,
             dom: 'Bfrtip',
             buttons: [
                 {
                     extend: 'collection',
                     text: 'Export',
-                    buttons: ['copy','excel', 'csv', 'pdf']
+                    buttons: ['copy','excel', 'csv', 'pdf'],
                 }
-            ]
+            ],
+            // Disable DataTables pagination to use Laravel pagination
+            paging: false,
+            info: false,
+            searching: true,
+            ordering: true
         });
     });
 </script>

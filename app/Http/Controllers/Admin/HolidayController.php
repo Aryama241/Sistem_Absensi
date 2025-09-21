@@ -51,7 +51,7 @@ class HolidayController extends Controller
                 'name' => $request->name,
                 'start_date' => Carbon::create($request->date)
             ]);
-            
+
         } else {
             $this->validate($request, [
                 'name' => 'required',
@@ -60,8 +60,8 @@ class HolidayController extends Controller
             [$start, $end] = explode(' - ', $request->date_range);
             Holiday::create([
                 'name' => $request->name,
-                'start_date' => $start,
-                'end_date' => $end
+                'start_date' => Carbon::createFromFormat('d-m-Y', $start),
+                'end_date' => Carbon::createFromFormat('d-m-Y', $end)
             ]);
         }
         $request->session()->flash('success', 'Hari Libur berhasil ditambah');
@@ -97,7 +97,7 @@ class HolidayController extends Controller
             $holiday->name = $request->name;
             $holiday->start_date = Carbon::create($request->date);
             $holiday->end_date = null;
-            
+
         } else {
             $this->validate($request, [
                 'name' => 'required',
@@ -105,8 +105,8 @@ class HolidayController extends Controller
             ]);
             [$start, $end] = explode(' - ', $request->date_range);
             $holiday->name = $request->name;
-            $holiday->start_date = $start;
-            $holiday->end_date = $end;
+            $holiday->start_date = Carbon::createFromFormat('d-m-Y', $start);
+            $holiday->end_date = Carbon::createFromFormat('d-m-Y', $end);
         }
         $holiday->save();
         $request->session()->flash('success', 'Update Hari Libur berhasil');

@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
 
@@ -7,13 +7,13 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0 text-dark">Profil</h1>
+                <h1 class="m-0 text-dark"></h1>
             </div>
             <!-- /.col -->
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-right">
                     <li class="breadcrumb-item">
-                        <a href="#">Home</a>
+                        <a href="{{ route('admin.index') }}">Home</a>
                     </li>
                     <li class="breadcrumb-item active">
                         Profil
@@ -63,7 +63,7 @@
                                 <td>Jenis Kelamin</td>
                                 <td>{{ $admin->sex }}</td>
                             </tr>
-                            
+
                             <tr>
                                 <td>Tanggal Bergabung</td>
                                 <td>{{ Carbon\Carbon::parse($admin->join_date)->format('d M, Y') }}</td>
@@ -74,11 +74,15 @@
                             </tr>
                             <tr>
                                 <td>Department</td>
-                                <td>{{ $admin->department->name }}</td>
+                                <td>{{ $admin->department ? $admin->department->name : 'Tidak ada' }}</td>
                             </tr>
                             <tr>
                                 <td>Gaji</td>
                                 <td>Rp. {{ $admin->salary }}</td>
+                            </tr>
+                            <tr>
+                                <td>Nomor Telepon</td>
+                                <td>{{ $admin->phone ?: 'Tidak ada' }}</td>
                             </tr>
                         </table>
                     </div>
@@ -89,7 +93,7 @@
                 </div>
             </div>
         </div>
-        
+
     </div>
     <!-- /.container-fluid -->
 </section>

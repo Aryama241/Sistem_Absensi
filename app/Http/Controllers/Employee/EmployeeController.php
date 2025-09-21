@@ -16,8 +16,26 @@ use Carbon\Carbon;
 class EmployeeController extends Controller
 {
     public function index() {
+        $employee = Auth::user()->employee;
+        if (!$employee) {
+            return redirect()->route('login')->with('error', 'Data karyawan tidak ditemukan.');
+        }
+        $todayAttendance = \App\Attendance::where('employee_id', $employee->id)
+            ->whereDate('created_at', Carbon::today())
+            ->first();
+        $pendingLeaves = \App\Leave::where('employee_id', $employee->id)
+            ->where('status', 'pending')
+            ->count();
+        $recentAttendances = \App\Attendance::where('employee_id', $employee->id)
+            ->orderBy('created_at', 'desc')
+            ->limit(3)
+            ->get();
+
         $data = [
-            'employee' => Auth::user()->employee
+            'employee' => $employee,
+            'todayAttendance' => $todayAttendance,
+            'pendingLeaves' => $pendingLeaves,
+            'recentAttendances' => $recentAttendances
         ];
         return view('employee.index')->with($data);
     }
@@ -44,6 +62,7 @@ class EmployeeController extends Controller
         $this->validate($request, [
             'first_name' => 'required',
             'last_name' => 'required',
+            'phone' => 'nullable|string|max:20',
             'photo' => 'image|nullable'
         ]);
         $employee = Employee::findOrFail($employee_id);
@@ -51,6 +70,7 @@ class EmployeeController extends Controller
         $user_employee->name = ''.$request->first_name.' '.$request->last_name.'';
         $employee->first_name = $request->first_name;
         $employee->last_name = $request->last_name;
+        $employee->phone = $request->phone;
         $employee->dob = Carbon::parse($request->dob)->format('Y-m-d');
         $employee->sex = $request->gender;
         $employee->join_date = Carbon::parse($request->join_date)->format('Y-m-d');
@@ -62,7 +82,7 @@ class EmployeeController extends Controller
                 $old_filepath = public_path(DIRECTORY_SEPARATOR.'storage'.DIRECTORY_SEPARATOR.'employee_photos'.DIRECTORY_SEPARATOR. $employee->photo);
                 if(file_exists($old_filepath)) {
                     unlink($old_filepath);
-                }    
+                }
             }
             // GET FILENAME
             $filename_ext = $request->file('photo')->getClientOriginalName();
@@ -76,7 +96,7 @@ class EmployeeController extends Controller
             // $path = $request->file('photo')->storeAs('public'.DIRECTORY_SEPARATOR.'employee_photos', $filename_store);
             // add new file name
             $image = $request->file('photo');
-            $image_resize = Image::make($image->getRealPath());              
+            $image_resize = Image::make($image->getRealPath());
             $image_resize->resize(300, 300);
             $image_resize->save(public_path(DIRECTORY_SEPARATOR.'storage/employee_photos/'.DIRECTORY_SEPARATOR.$filename_store));
             $employee->photo = $filename_store;

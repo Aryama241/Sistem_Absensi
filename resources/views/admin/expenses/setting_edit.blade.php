@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
     <!-- Content Header (Page header) -->
@@ -6,7 +6,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">Edit Setting Lembur</h1>
+                    <h1 class="m-0 text-dark"></h1>
                 </div>
                 <!-- /.col -->
                 <div class="col-sm-6">
@@ -56,14 +56,29 @@
                                 <div class="form-group">
                                     <label for="">Batas Awal Waktu Lembur</label>
                                     <input type="time" name="overtime_start" value="{{ $department->overtime_start }}" class="form-control">
+                                    @error('overtime_start')
+                                    <div class="text-danger">
+                                        {{ $message }}
+                                    </div>
+                                    @enderror
                                 </div>
                                 <div class="form-group">
                                     <label for="">Batas Akhir Waktu Lembur</label>
                                     <input type="time" name="overtime_end" value="{{ $department->overtime_end }}" class="form-control">
+                                    @error('overtime_end')
+                                    <div class="text-danger">
+                                        {{ $message }}
+                                    </div>
+                                    @enderror
                                 </div>
                                 <div class="form-group">
                                     <label for="">Upah Lembur Per Jam</label>
                                     <input type="text" name="overtime_cost" value="{{ $department->overtime_cost }}" class="form-control">
+                                    @error('overtime_cost')
+                                    <div class="text-danger">
+                                        {{ $message }}
+                                    </div>
+                                    @enderror
                                 </div>
                             </div>
                             <div class="card-footer">

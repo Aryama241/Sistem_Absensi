@@ -1,7 +1,7 @@
 <!-- Main Sidebar Container -->
 <aside class="main-sidebar sidebar-dark-primary elevation-4" style = "z-index: 1040 !important;">
     <!-- Brand Logo -->
-    <a 
+    <a
     @can('admin-access')
         href="{{ route('admin.index') }}"
     @endcan
@@ -35,7 +35,7 @@
                     alt="User Image"
                 />
                 @endif
-                
+
             </div>
             <div class="info">
                 <a href="#" class="d-block">{{ Auth::user()->name }}</a>
@@ -53,11 +53,11 @@
                 @can('admin-access')
 
                 <li class="nav-item">
-                    <a href="#" class="nav-link">
+                    <a href="{{ route('admin.index') }}" class="nav-link">
                         <i class="nav-icon fas fa-tachometer-alt"></i>
                         <p>
                                 Dashboard Admin
-                            
+
                         </p>
                     </a>
                 </li>
@@ -69,7 +69,7 @@
                         <i class="nav-icon fas fa-tachometer-alt"></i>
                         <p>
                                 Dashboard Karyawan
-                            
+
                         </p>
                     </a>
                 </li>

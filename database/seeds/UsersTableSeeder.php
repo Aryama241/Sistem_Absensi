@@ -94,7 +94,7 @@ class UsersTableSeeder extends Seeder
             'department_id' => 1,
             'join_date' => $join->format('Y-m-d'),
             'salary' => 6500000,
-            'photo' => 'download.png'
+            'photo' => ''
         ]);
         $admin = Employee::create([
             'user_id' => 2,
@@ -118,7 +118,7 @@ class UsersTableSeeder extends Seeder
             'department_id' => 9,
             'join_date' => $join->format('Y-m-d'),
             'salary' => 300000,
-            'photo' => 'download_1639112200.png'
+            'photo' => ''
         ]);
         $employee = Employee::create([
             'user_id' => 4,
@@ -245,7 +245,7 @@ class UsersTableSeeder extends Seeder
             ]);
         }
 
-        for($k=3;$k<=$employee->id;$k++) { 
+        for($k=3;$k<=$employee->id;$k++) {
             $attendance = Attendance::create([
                 'employee_id' => $k,
                 'entry_ip' => '127.0.0.1',

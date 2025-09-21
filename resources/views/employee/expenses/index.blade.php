@@ -1,4 +1,4 @@
-@extends('layouts.app')        
+@extends('layouts.app')
 
 @section('content')
     <!-- Content Header (Page header) -->
@@ -39,7 +39,7 @@
                             <h3 class="card-title">Daftar Lembur</h3>
                         </div>
                         <div class="card-body">
-                            @if ($expenses->count())
+                            @if ($expenses && $expenses->count())
                             <table class="table table-hover" id="dataTable">
                                 <thead>
                                     <tr>
@@ -61,7 +61,7 @@
                                         <td>{{ $expense->reason }}</td>
                                         <td>
                                             <h5>
-                                                <span 
+                                                <span
                                                 @if ($expense->status == 'pending')
                                                     class="badge badge-pill badge-warning"
                                                 @elseif($expense->status == 'ditolak')
@@ -71,7 +71,7 @@
                                                 @endif
                                                 >
                                                     {{ ucfirst($expense->status) }}
-                                                </span> 
+                                                </span>
                                             </h5>
                                         </td>
                                         <td>{{ $expense->amount }}</td>
@@ -80,15 +80,15 @@
                                             @if ($expense->receipt)
                                             <button type="button" class="btn btn-flat btn-primary" data-toggle="modal" data-target="#exampleModalCenter{{ $index + 1 }}">
                                                 Lihat Bukti Absen Lembur
-                                            </button>  
+                                            </button>
                                             @else
                                             Belum Ada File Upload
                                             @endif
                                         </td>
                                         <td>
                                             <a href="{{ route('employee.expenses.edit', $expense->id) }}" class="btn btn-flat btn-warning">Edit</a>
-                                            <button type="button" class="btn btn-flat btn-danger" 
-                                            data-toggle="modal" 
+                                            <button type="button" class="btn btn-flat btn-danger"
+                                            data-toggle="modal"
                                             data-target="#deleteModalCenter{{ $index + 1 }}"
                                             >
                                                 Hapus
@@ -98,7 +98,8 @@
                                     @endforeach
                                 </tbody>
                             </table>
-                            @for ($i = 1; $i < $expenses->count()+1; $i++)
+                            @if ($expenses)
+                                @for ($i = 1; $i < $expenses->count()+1; $i++)
                                 @if ($expenses->get($i-1)->receipt )
                                     <!-- Modal -->
                                     <div class="modal fade" id="exampleModalCenter{{ $i }}" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle1{{ $i }}" aria-hidden="true">
@@ -121,10 +122,10 @@
                                                     <h5 style="text-align: center !important">Yakin ingin dihapus ?</h5>
                                                 </div>
                                                 <div class="card-body text-center d-flex" style="justify-content: center">
-                                                    
+
                                                     <button type="button" class="btn flat btn-secondary" data-dismiss="modal">No</button>
-                                                    
-                                                    <form 
+
+                                                    <form
                                                     action="{{ route('employee.expenses.delete', $expenses->get($i-1)->id) }}"
                                                     method="POST"
                                                     >
@@ -142,6 +143,7 @@
                                 </div>
                                 <!-- /.modal -->
                             @endfor
+                            @endif
                             @else
                             <div class="alert alert-info text-center" style="width:50%; margin: 0 auto">
                                 <h4>Tidak Ada Data</h4>
@@ -162,7 +164,7 @@
 
 <script>
 $(document).ready(function(){
-    
+
     $('#dataTable').DataTable({
         responsive:true,
         autoWidth: false,
@@ -175,7 +177,7 @@ $(document).ready(function(){
                 }
             ]
     });
-    
+
 });
 </script>
 @endsection

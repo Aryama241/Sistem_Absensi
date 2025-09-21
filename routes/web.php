@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Auth\RegisterController;
 
 /*
@@ -35,13 +36,20 @@ Route::namespace('Admin')->prefix('admin')->name('admin.')->middleware(['auth','
 
     // Routes for employees //
     Route::get('/employees/list-employees', 'EmployeeController@index')->name('employees.index');
+    Route::get('/employees/list-employees-simple', 'EmployeeController@indexSimple')->name('employees.index.simple');
     Route::get('/employees/add-employee', 'EmployeeController@create')->name('employees.create');
     Route::post('/employees', 'EmployeeController@store')->name('employees.store');
     Route::get('/employees/attendance', 'EmployeeController@attendance')->name('employees.attendance');
     Route::post('/employees/attendance', 'EmployeeController@attendance')->name('employees.attendance');
     Route::delete('/employees/attendance/{attendance_id}', 'EmployeeController@attendanceDelete')->name('employees.attendance.delete');
     Route::get('/employees/profile/{employee_id}', 'EmployeeController@employeeProfile')->name('employees.profile');
+    Route::get('/employees/{employee_id}/edit', 'EmployeeController@edit')->name('employees.edit');
+    Route::put('/employees/{employee_id}', 'EmployeeController@update')->name('employees.update');
     Route::delete('/employees/{employee_id}', 'EmployeeController@destroy')->name('employees.delete');
+
+    // Route untuk menambahkan user/karyawan melalui admin
+    Route::get('/employees/register-employee', [App\Http\Controllers\Auth\RegisterController::class, 'create'])->name('employees.register');
+    Route::post('/employees/register-employee', [App\Http\Controllers\Auth\RegisterController::class, 'store'])->name('employees.register.store');
     // Routes for employees //
 
     // Routes for leaves //
